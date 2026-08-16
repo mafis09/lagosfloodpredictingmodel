@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Lagos Flood Impact Intelligence</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+        }
+
+        header {
+            background: #020617;
+            padding: 16px 22px;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .warning {
+            background: #422006;
+            color: #fde68a;
+            padding: 9px 22px;
+            font-size: 12px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            height: calc(100vh - 100px);
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .panel {
+            background: #111827;
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 1px solid #334155;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: #334155;
+        }
+
+        .severe {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .high {
+            background: #7c2d12;
+            color: #fed7aa;
+        }
+
+        .moderate {
+            background: #713f12;
+            color: #fef08a;
+        }
+
+        .low {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric {
+            background: #020617;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 11px;
+        }
+
+        .label {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .value {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .impact {
+            background: #020617;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 18px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .legend {
+            background: white;
+            color: #111827;
+            padding: 10px;
+            border-radius: 7px;
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            margin: 5px 0;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        @media(max-width: 800px) {
+
+            .layout {
+                grid-template-columns: 1fr;
+                grid-template-rows: 60vh auto;
+                height: auto;
+            }
+
+            .panel {
+                border-left: none;
+                border-top: 1px solid #334155;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<header>
+
+    <h1>Lagos Flood Impact Intelligence</h1>
+
+    <p>
+        AI / GIS Flood Impact Prototype
+    </p>
+
+</header>
+
+
+<div class="warning">
+
+    ⚠ PROTOTYPE:
+    Synthetic environmental data.
+    Not an official flood warning system.
+
+</div>
+
+
+<div class="layout">
+
+
+    <div id="map"></div>
+
+
+    <aside class="panel">
+
+        <h2>Location Analysis</h2>
+
+        <div id="status" class="status">
+            Select a point on the map
+        </div>
+
+
+        <div class="metric-grid">
+
+
+            <div class="metric">
+
+                <div class="label">
+                    Flood Depth
+                </div>
+
+                <div id="depth" class="value">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="metric">
+
+                <div class="label">
+                    3-Day Rainfall
+                </div>
+
+                <div id="rainfall" class="value">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="metric">
+
+                <div class="label">
+                    Elevation
+                </div>
+
+                <div id="elevation" class="value">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="metric">
+
+                <div class="label">
+                    Canal Distance
+                </div>
+
+                <div id="canal" class="value">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="metric">
+
+                <div class="label">
+                    Tide / Surge
+                </div>
+
+                <div id="tide" class="value">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="metric">
+
+                <div class="label">
+                    TWI
+                </div>
+
+                <div id="twi" class="value">
+                    —
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="impact">
+
+            <strong>
+                Potential Impact
+            </strong>
+
+            <p id="impact">
+                Select a point to inspect
+                its flood conditions.
+            </p>
+
+        </div>
+
+
+    </aside>
+
+</div>
+
+
+<div class="legend">
+
+    <strong>Prototype Depth</strong>
+
+    <div class="legend-item">
+        <span class="dot"
+              style="background:#16a34a"></span>
+        &lt; 0.30 m
+    </div>
+
+    <div class="legend-item">
+        <span class="dot"
+              style="background:#eab308"></span>
+        0.30–0.60 m
+    </div>
+
+    <div class="legend-item">
+        <span class="dot"
+              style="background:#f97316"></span>
+        0.60–1.00 m
+    </div>
+
+    <div class="legend-item">
+        <span class="dot"
+              style="background:#dc2626"></span>
+        &gt; 1.00 m
+    </div>
+
+</div>
+
+
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<script>
+
+
+// =======================================================
+// MAP
+// =======================================================
+
+const map = L.map("map").setView(
+    [6.5244, 3.3792],
+    10
+);
+
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        maxZoom: 19,
+        attribution:
+            "&copy; OpenStreetMap contributors"
+    }
+).addTo(map);
+
+
+// =======================================================
+// DEPTH COLOUR
+// =======================================================
+
+function depthColor(depth) {
+
+    if (depth > 1.0) {
+        return "#dc2626";
+    }
+
+    if (depth > 0.60) {
+        return "#f97316";
+    }
+
+    if (depth > 0.30) {
+        return "#eab308";
+    }
+
+    return "#16a34a";
+}
+
+
+// =======================================================
+// DISPLAY DATA
+// =======================================================
+
+function displayLocation(p) {
+
+
+    const depth =
+        Number(p.Flood_Depth_M);
+
+
+    document.getElementById("depth")
+        .textContent =
+        depth.toFixed(2) + " m";
+
+
+    document.getElementById("rainfall")
+        .textContent =
+        Number(
+            p.Rain_3Day_Accum_MM
+        ).toFixed(1) + " mm";
+
+
+    document.getElementById("elevation")
+        .textContent =
+        Number(
+            p.Elevation_M
+        ).toFixed(2) + " m";
+
+
+    document.getElementById("canal")
+        .textContent =
+        Number(
+            p.Dist_Primary_Canal_M
+        ).toFixed(0) + " m";
+
+
+    document.getElementById("tide")
+        .textContent =
+        Number(
+            p.Tide_Surge_M
+        ).toFixed(2) + " m";
+
+
+    document.getElementById("twi")
+        .textContent =
+        Number(
+            p.TWI_Score
+        ).toFixed(2);
+
+
+    document.getElementById("impact")
+        .textContent =
+        p.Impact_Description;
+
+
+    const status =
+        document.getElementById("status");
+
+
+    status.textContent =
+        p.Risk_Level;
+
+
+    status.className =
+        "status " +
+        p.Risk_Level.toLowerCase();
+
+}
+
+
+// =======================================================
+// LOAD GEOJSON
+// =======================================================
+
+fetch(
+    "lagos_flood_prototype.geojson"
+)
+
+.then(response => {
+
+    if (!response.ok) {
+
+        throw new Error(
+            "GeoJSON could not be loaded."
+        );
+
+    }
+
+    return response.json();
+
+})
+
+
+.then(data => {
+
+
+    console.log(
+        "GeoJSON loaded successfully."
+    );
+
+
+    console.log(
+        "Number of features:",
+        data.features.length
+    );
+
+
+    const floodLayer =
+        L.geoJSON(
+            data,
+            {
+
+                pointToLayer:
+                function(feature, latlng) {
+
+
+                    const depth =
+                        Number(
+                            feature.properties
+                                .Flood_Depth_M
+                        );
+
+
+                    return L.circleMarker(
+                        latlng,
+                        {
+
+                            radius: 7,
+
+                            fillColor:
+                                depthColor(
+                                    depth
+                                ),
+
+                            color: "#ffffff",
+
+                            weight: 1,
+
+                            fillOpacity: 0.85
+
+                        }
+                    );
+
+                },
+
+
+                onEachFeature:
+                function(feature, layer) {
+
+
+                    const p =
+                        feature.properties;
+
+
+                    layer.bindTooltip(
+
+                        "Flood depth: " +
+                        Number(
+                            p.Flood_Depth_M
+                        ).toFixed(2) +
+                        " m",
+
+                        {
+                            direction: "top"
+                        }
+
+                    );
+
+
+                    layer.on(
+                        "click",
+                        function() {
+
+                            displayLocation(p);
+
+                        }
+                    );
+
+                }
+
+            }
+        )
+        .addTo(map);
+
+
+    // Automatically zoom to the data
+
+    map.fitBounds(
+        floodLayer.getBounds(),
+        {
+            padding: [20, 20]
+        }
+    );
+
+
+})
+
+
+.catch(error => {
+
+    console.error(error);
+
+
+    document.getElementById("impact")
+        .textContent =
+        "DATA ERROR: " +
+        error.message;
+
+});
+
+
+</script>
+
+</body>
+
+</html>
