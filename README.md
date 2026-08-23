@@ -1,7 +1,7 @@
 # Lagos Flood Prediction Model
 
 ## Project Overview
-This project aims to develop a predictive model for flood forecasting in Lagos, Nigeria. By leveraging historical data and machine learning techniques, we provide accurate predictions to help mitigate flood-related disasters and improve emergency preparedness.
+This project aims to develop a predictive model for flood forecasting in Lagos, Nigeria. By leveraging historical data and machine learning techniques, we provide accurate predictions to help mitigate[...]
 
 ## Objectives
 - Develop an accurate machine learning model for flood prediction in Lagos
@@ -41,3 +41,6 @@ This project aims to develop a predictive model for flood forecasting in Lagos, 
 - Mobile application development for public alerts
 - Collaboration with government agencies for operational deployment
 - Implementation of ensemble methods for improved predictions
+
+## Project Updates
+- **LinkedIn Post**: [View discussion and updates](https://www.linkedin.com/feed/update/urn:li:ugcPost:7497351414407503872/) - Feedback from GIS professionals, meteorologists, emergency managers, and disaster researchers welcome!
